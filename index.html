@@ -1,631 +1,330 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>구매대행 마스터 퀘스트</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Black+Han+Sans&display=swap" rel="stylesheet"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구매대행 판매가 & ROAS 계산기</title>
 <style>
-:root {
-  --bg: #0f0e17;
-  --bg2: #1a1828;
-  --bg3: #252338;
-  --border: rgba(255,255,255,0.08);
-  --border2: rgba(255,255,255,0.15);
-  --text: #fffffe;
-  --muted: rgba(255,255,255,0.5);
-  --hint: rgba(255,255,255,0.3);
-  --gold: #f7c948;
-  --purple: #7f77dd;
-  --purple-light: #afa9ec;
-  --blue: #4a9eff;
-  --green: #4ecb71;
-  --orange: #ff8c42;
-  --red: #ff4f6a;
-  --radius: 12px;
-  --radius-sm: 8px;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Noto Sans KR', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  padding-bottom: 60px;
-}
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans KR',sans-serif;background:#f5f3ef;color:#1c1c1c;min-height:100vh;padding:2rem 1rem}
+  .wrap{max-width:540px;margin:0 auto}
 
-/* Stars background */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 50% 60%, rgba(255,255,255,0.35) 0%, transparent 100%),
-    radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.25) 0%, transparent 100%),
-    radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
-    radial-gradient(1px 1px at 35% 90%, rgba(255,255,255,0.2) 0%, transparent 100%),
-    radial-gradient(1px 1px at 65% 20%, rgba(255,255,255,0.35) 0%, transparent 100%),
-    radial-gradient(1.5px 1.5px at 75% 50%, rgba(255,255,255,0.25) 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-}
+  .header{margin-bottom:1.75rem}
+  .header-tag{font-size:11px;letter-spacing:0.1em;color:#9b917f;margin-bottom:5px}
+  .header-title{font-size:1.6rem;font-weight:700;color:#1a3a5c;line-height:1.3}
+  .header-sub{font-size:13px;color:#6b6558;margin-top:6px;line-height:1.65}
 
-.wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 1; }
+  .card{background:#fff;border:1px solid #e2ddd5;border-radius:12px;padding:1.4rem 1.5rem;margin-bottom:1rem}
+  .card-title{font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:#9b917f;margin-bottom:1.1rem;display:flex;align-items:center;gap:6px}
+  .card-title span{font-size:14px}
 
-/* Header */
-.game-header {
-  text-align: center;
-  padding: 40px 0 20px;
-}
-.game-title {
-  font-family: 'Black Han Sans', sans-serif;
-  font-size: 28px;
-  letter-spacing: 2px;
-  color: var(--gold);
-  text-shadow: 0 0 30px rgba(247,201,72,0.4);
-  margin-bottom: 6px;
-}
-.game-sub {
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: 1px;
-}
+  .field{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .field label{font-size:13px;color:#1c1c1c;flex:1;line-height:1.4}
+  .field label small{display:block;font-size:11px;color:#9b917f;font-weight:400}
+  .field input{width:115px;padding:7px 10px;border:1px solid #e2ddd5;border-radius:6px;font-size:13px;font-family:'Noto Sans KR',sans-serif;text-align:right;background:#faf9f6;color:#1c1c1c;transition:border-color .15s}
+  .field input:focus{outline:none;border-color:#1a3a5c;background:#fff}
+  .field input.readonly{background:#f0ece4;color:#6b6558;border-color:#e2ddd5}
+  .field .unit{font-size:12px;color:#9b917f;min-width:22px}
 
-/* Setup card */
-.setup-card {
-  background: var(--bg2);
-  border: 1px solid var(--border2);
-  border-radius: var(--radius);
-  padding: 24px;
-  margin-bottom: 16px;
-}
-.setup-title { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
-.setup-row { display: flex; gap: 8px; }
-.setup-row input {
-  flex: 1;
-  background: var(--bg3);
-  border: 1px solid var(--border2);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-size: 14px;
-  font-family: 'Noto Sans KR', sans-serif;
-  padding: 10px 14px;
-  outline: none;
-  transition: border-color .2s;
-}
-.setup-row input:focus { border-color: var(--purple); }
-.btn-start {
-  background: var(--purple);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-sm);
-  padding: 10px 20px;
-  font-size: 14px;
-  font-family: 'Noto Sans KR', sans-serif;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .2s, transform .1s;
-  white-space: nowrap;
-}
-.btn-start:hover { background: #6a63c8; }
-.btn-start:active { transform: scale(0.97); }
+  .divider{height:1px;background:#f0ece4;margin:1rem 0}
+  .sub-divider{height:0.5px;background:#f5f2ec;margin:8px 0}
 
-/* Player panel */
-.player-panel {
-  background: var(--bg2);
-  border: 1px solid var(--border2);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 16px;
-  display: none;
-}
-.player-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
-.char-wrap {
-  width: 80px; height: 80px;
-  border-radius: 16px;
-  background: var(--bg3);
-  border: 1px solid var(--border2);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  position: relative;
-  overflow: visible;
-}
-.char-wrap .aura {
-  position: absolute;
-  inset: -4px;
-  border-radius: 18px;
-  border: 2px solid transparent;
-  pointer-events: none;
-}
-.aura-boss { border-color: var(--gold); box-shadow: 0 0 20px rgba(247,201,72,0.5); }
-.player-meta { flex: 1; }
-.player-name-disp {
-  font-family: 'Black Han Sans', sans-serif;
-  font-size: 18px;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-.player-rank { font-size: 12px; color: var(--purple-light); margin-bottom: 8px; }
-.lv-pill {
-  display: inline-block;
-  background: var(--purple);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 99px;
-}
-.btn-reset {
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--muted);
-  border-radius: var(--radius-sm);
-  padding: 6px 12px;
-  font-size: 11px;
-  font-family: 'Noto Sans KR', sans-serif;
-  cursor: pointer;
-  align-self: flex-start;
-}
-.btn-reset:hover { color: var(--text); border-color: var(--border2); }
+  /* 결과 행 */
+  .result-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .result-label{font-size:13px;color:#6b6558}
+  .result-label small{font-size:11px}
+  .result-val{font-size:13px;font-weight:600;color:#1c1c1c}
 
-/* Stats */
-.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px; }
-.scard {
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 8px;
-  text-align: center;
-}
-.slabel { font-size: 10px; color: var(--muted); margin-bottom: 4px; letter-spacing: .5px; }
-.sval { font-size: 18px; font-weight: 700; color: var(--text); }
+  /* 메인 결과 박스 */
+  .main-result{background:#1a3a5c;border-radius:10px;padding:1.1rem 1.3rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+  .main-result-label{font-size:13px;color:rgba(255,255,255,0.65)}
+  .main-result-value{font-size:1.5rem;font-weight:700;color:#fff}
 
-/* XP bar */
-.xp-track { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
-.xp-fill { height: 100%; background: var(--purple); border-radius: 99px; transition: width .5s ease; }
-.xp-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+  /* 손익 분석 */
+  .breakdown{background:#f5f2ec;border-radius:8px;padding:1rem 1.1rem;margin-top:0.75rem}
+  .breakdown-title{font-size:11px;font-weight:700;letter-spacing:0.07em;color:#9b917f;margin-bottom:0.6rem}
+  .breakdown-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:#4a4540}
+  .breakdown-row.total{font-weight:700;color:#1a3a5c;border-top:0.5px solid #ddd9d0;padding-top:6px;margin-top:4px}
+  .breakdown-row .neg{color:#c0392b}
+  .breakdown-row .pos{color:#2d7d5a}
 
-/* Tabs */
-.tab-row { display: flex; gap: 6px; margin-bottom: 14px; }
-.tab {
-  padding: 7px 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border2);
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-  font-family: 'Noto Sans KR', sans-serif;
-  cursor: pointer;
-  transition: all .2s;
-}
-.tab.on { background: var(--purple); color: #fff; border-color: var(--purple); }
+  /* 광고비 결과 */
+  .ad-result{display:flex;justify-content:space-between;align-items:center;background:#eef6f0;border-radius:7px;padding:8px 12px;margin-top:8px}
+  .ad-result-label{font-size:12px;color:#2d7d5a}
+  .ad-result-val{font-size:14px;font-weight:700;color:#2d7d5a}
 
-/* Week sections */
-.week-sec { margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.week-hdr {
-  padding: 11px 16px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: opacity .15s;
-  user-select: none;
-}
-.week-hdr:hover { opacity: .85; }
-.week-hdr.w1 { background: rgba(74,158,255,.15); color: #4a9eff; }
-.week-hdr.w2 { background: rgba(78,203,113,.15); color: #4ecb71; }
-.week-hdr.w3 { background: rgba(255,140,66,.15); color: #ff8c42; }
-.week-hdr.w4 { background: rgba(255,79,106,.15); color: #ff4f6a; }
-.week-hdr.wf { background: rgba(247,201,72,.18); color: var(--gold); }
-.week-body { display: block; }
-.mrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--bg2);
-  transition: background .15s;
-  cursor: pointer;
-}
-.mrow:hover { background: var(--bg3); }
-.mchk {
-  width: 20px; height: 20px;
-  border-radius: 5px;
-  border: 1.5px solid var(--border2);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  font-size: 12px;
-  transition: all .2s;
-}
-.mchk.done { background: var(--purple); border-color: var(--purple); color: #fff; }
-.mchk.boss-done { background: var(--gold); border-color: var(--gold); color: #1a1200; }
-.mtxt { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
-.mtxt.struck { text-decoration: line-through; color: var(--hint); }
-.tag-pill {
-  font-size: 10px;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: var(--bg3);
-  color: var(--muted);
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.xp-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 99px;
-  flex-shrink: 0;
-}
-.xp-pill.b1 { background: rgba(74,158,255,.15); color: #4a9eff; }
-.xp-pill.b2 { background: rgba(78,203,113,.15); color: #4ecb71; }
-.xp-pill.b3 { background: rgba(255,140,66,.15); color: #ff8c42; }
-.xp-pill.b4 { background: rgba(255,79,106,.15); color: #ff4f6a; }
-.xp-pill.bb { background: rgba(247,201,72,.15); color: var(--gold); }
+  /* 시장가 체크 */
+  .check-box{margin-top:10px;padding:10px 14px;border-radius:7px;font-size:13px;font-weight:500;text-align:center;transition:all .2s}
+  .ok{background:#eaf3de;color:#3B6D11}
+  .ng{background:#FCEBEB;color:#A32D2D}
+  .neutral{background:#f5f2ec;color:#6b6558}
+  .tip{border-radius:0 7px 7px 0;padding:10px 14px;font-size:12px;color:#1c1c1c;line-height:1.7;margin-top:8px;border-left:3px solid #ccc}
+  .tip.ok-tip{background:#f0f9e8;border-color:#2d7d5a;color:#2d4a1c}
+  .tip.ng-tip{background:#fef2f2;border-color:#e74c3c;color:#5a1a1a}
+  .tip strong{display:block;font-size:11px;letter-spacing:0.05em;margin-bottom:2px}
 
-/* Boss banner */
-.boss-banner {
-  background: rgba(247,201,72,.1);
-  border: 1px solid rgba(247,201,72,.3);
-  border-radius: var(--radius);
-  padding: 16px;
-  text-align: center;
-  margin-bottom: 10px;
-}
-.boss-title { font-family: 'Black Han Sans', sans-serif; font-size: 16px; color: var(--gold); margin-bottom: 4px; }
-.boss-sub { font-size: 12px; color: rgba(247,201,72,.6); }
+  /* ROAS 테이블 */
+  .roas-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:0.5rem}
+  .roas-table th{background:#f5f2ec;padding:6px 10px;text-align:left;font-size:10px;letter-spacing:0.07em;color:#9b917f;border-bottom:1px solid #e2ddd5}
+  .roas-table td{padding:7px 10px;border-bottom:1px solid #f0ece4;vertical-align:middle}
+  .roas-table tr:last-child td{border-bottom:none}
+  .roas-table tr.current-row td{background:#fff8f3;font-weight:600}
+  .badge{display:inline-block;padding:2px 9px;border-radius:11px;font-size:11px;font-weight:600}
+  .b-green{background:#eaf3de;color:#3B6D11}
+  .b-blue{background:#E6F1FB;color:#185FA5}
+  .b-amber{background:#FAEEDA;color:#854F0B}
+  .b-red{background:#FCEBEB;color:#A32D2D}
 
-/* Leaderboard */
-.lb-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
-.lb-hdr {
-  display: grid;
-  grid-template-columns: 44px 1fr 120px 70px;
-  padding: 10px 16px;
-  font-size: 11px;
-  color: var(--muted);
-  background: var(--bg3);
-  letter-spacing: .5px;
-}
-.lb-row {
-  display: grid;
-  grid-template-columns: 44px 1fr 120px 70px;
-  padding: 11px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--bg2);
-  font-size: 13px;
-  align-items: center;
-  transition: background .15s;
-}
-.lb-row:hover { background: var(--bg3); }
-.lb-row.me { background: rgba(127,119,221,.12); border-left: 2px solid var(--purple); }
-.lb-rank { font-weight: 700; color: var(--muted); font-size: 13px; }
-.lb-name { color: var(--text); font-weight: 500; }
-.lb-lv { font-size: 11px; color: var(--purple-light); }
-.lb-xp { font-weight: 700; color: var(--gold); text-align: right; }
-.lb-empty { padding: 24px; text-align: center; font-size: 13px; color: var(--muted); }
+  .info-note{font-size:11px;color:#9b917f;background:#f5f2ec;border-radius:6px;padding:8px 10px;margin-top:8px;line-height:1.6}
 
-/* Toast */
-.toast {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--purple);
-  color: #fff;
-  padding: 12px 24px;
-  border-radius: var(--radius);
-  font-size: 14px;
-  font-weight: 700;
-  font-family: 'Black Han Sans', sans-serif;
-  letter-spacing: 1px;
-  display: none;
-  z-index: 999;
-  white-space: nowrap;
-  box-shadow: 0 4px 24px rgba(127,119,221,.5);
-}
-.toast.gold { background: var(--gold); color: #1a1200; box-shadow: 0 4px 24px rgba(247,201,72,.5); }
-
-/* Level up animation */
-@keyframes lvup { 0%{transform:translateX(-50%) scale(.8);opacity:0} 20%{transform:translateX(-50%) scale(1.05);opacity:1} 80%{transform:translateX(-50%) scale(1);opacity:1} 100%{transform:translateX(-50%) scale(1);opacity:0} }
-.toast.show { display: block; animation: lvup 2.8s ease forwards; }
-
-@media(max-width:480px){
-  .stats-grid{grid-template-columns:repeat(2,1fr)}
-  .game-title{font-size:22px}
-  .lb-hdr,.lb-row{grid-template-columns:36px 1fr 90px 60px;font-size:12px;padding:8px 12px}
-}
+  .footer{text-align:center;font-size:11px;color:#b0a898;margin-top:1.5rem;padding-top:1rem;border-top:1px solid #e2ddd5}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="game-header">
-    <div class="game-title">구매대행 마스터 퀘스트</div>
-    <div class="game-sub">미션을 완료하고 구매대행 끝판왕이 되어라</div>
+
+  <div class="header">
+    <div class="header-tag">중국 구매대행 수동 운영 가이드</div>
+    <div class="header-title">판매가 & ROAS 계산기</div>
+    <div class="header-sub">원가·배송비·마진율을 입력하면 광고비가 포함된<br>권장 최소 판매가를 자동으로 역산합니다.</div>
   </div>
 
-  <div id="toast" class="toast"></div>
-
-  <!-- Setup -->
-  <div class="setup-card" id="setup">
-    <div class="setup-title">내 이름을 입력하고 모험을 시작하세요</div>
-    <div class="setup-row">
-      <input id="ninput" type="text" placeholder="이름 입력 (예: 홍길동)" maxlength="10" onkeydown="if(event.key==='Enter')startGame()"/>
-      <button class="btn-start" onclick="startGame()">시작하기</button>
+  <!-- STEP 1: 위안화 환산 -->
+  <div class="card">
+    <div class="card-title"><span>🔄</span> STEP 1 · 위안화 → 원화 환산</div>
+    <div class="field">
+      <label>오늘 환율 <small>CNY/KRW</small></label>
+      <input type="number" id="rate" value="190" step="0.1" oninput="calc()">
+      <span class="unit">원</span>
+    </div>
+    <div class="field">
+      <label>상품 위안가 <small>타오바오·1688 가격</small></label>
+      <input type="number" id="cny" value="30" step="0.5" oninput="calc()">
+      <span class="unit">¥</span>
+    </div>
+    <div class="field">
+      <label>타오바오 카드 수수료 <small>기본 5%</small></label>
+      <input type="number" id="cardFee" value="5" step="0.5" oninput="calc()">
+      <span class="unit">%</span>
+    </div>
+    <div class="sub-divider"></div>
+    <div class="field">
+      <label style="color:#6b6558">원화 상품 원가 <small>위안가 × 환율 × (1+수수료)</small></label>
+      <input type="text" id="krwCost" class="readonly" readonly>
+      <span class="unit">원</span>
     </div>
   </div>
 
-  <!-- Player Panel -->
-  <div class="player-panel" id="parea">
-    <div class="player-top">
-      <div class="char-wrap" id="charwrap">
-        <div class="aura" id="aura"></div>
-        <svg id="charsvg" width="64" height="64" viewBox="0 0 68 68" xmlns="http://www.w3.org/2000/svg"></svg>
-      </div>
-      <div class="player-meta">
-        <div class="player-name-disp" id="pname"></div>
-        <div class="player-rank" id="ptitle"></div>
-        <div class="lv-pill" id="plv">Lv.1</div>
-      </div>
-      <button class="btn-reset" onclick="resetGame()">이름 변경</button>
+  <!-- STEP 2: 배송비 -->
+  <div class="card">
+    <div class="card-title"><span>🚚</span> STEP 2 · 배송비</div>
+    <div class="field">
+      <label>국제 배송비</label>
+      <input type="number" id="manualShip" value="" placeholder="직접 입력" min="0" oninput="calc()">
+      <span class="unit">원</span>
     </div>
-    <div class="stats-grid">
-      <div class="scard"><div class="slabel">레벨</div><div class="sval" id="slv">1</div></div>
-      <div class="scard"><div class="slabel">총 XP</div><div class="sval" id="sxp">0</div></div>
-      <div class="scard"><div class="slabel">완료 미션</div><div class="sval" id="sdone">0</div></div>
-      <div class="scard"><div class="slabel">달성률</div><div class="sval" id="spct">0%</div></div>
-    </div>
-    <div class="xp-track"><div class="xp-fill" id="xpbar" style="width:0%"></div></div>
-    <div class="xp-labels"><span id="xcur">0 XP</span><span id="xnxt">다음 레벨: 150 XP</span></div>
   </div>
 
-  <!-- Main content -->
-  <div id="maincontent" style="display:none">
-    <div class="tab-row">
-      <button class="tab on" onclick="showTab('m')">미션 보드</button>
-      <button class="tab" onclick="showTab('l')">리더보드</button>
+  <!-- STEP 3: 마진 & 수수료 -->
+  <div class="card">
+    <div class="card-title"><span>💰</span> STEP 3 · 마진율 & 마켓 수수료</div>
+    <div class="field">
+      <label>목표 마진율</label>
+      <input type="number" id="margin" value="10" step="1" oninput="calc()">
+      <span class="unit">%</span>
     </div>
-    <div id="tmissions"></div>
-    <div id="tleader" style="display:none">
-      <div class="lb-wrap">
-        <div class="lb-hdr"><span>순위</span><span>이름</span><span>칭호</span><span>XP</span></div>
-        <div id="lbbody"></div>
-      </div>
-      <div style="font-size:12px;color:var(--muted);text-align:center">이 기기에서 등록된 플레이어 기준으로 표시됩니다</div>
+    <div class="field">
+      <label>마켓 수수료</label>
+      <input type="number" id="mktFee" value="11" step="0.5" oninput="calc()">
+      <span class="unit">%</span>
     </div>
   </div>
+
+  <!-- STEP 4: 광고비 ROAS -->
+  <div class="card">
+    <div class="card-title"><span>📊</span> STEP 4 · 광고비 ROAS 설정</div>
+    <div class="field">
+      <label>목표 ROAS <small>250% = 광고비 대비 2.5배 매출</small></label>
+      <input type="number" id="roas" value="250" step="10" oninput="calc()">
+      <span class="unit">%</span>
+    </div>
+    <div class="info-note">
+      💡 ROAS 250% 입력 시 → 광고비율 = 1 ÷ 2.5 = <strong>40%</strong> 가 총 공제율에 포함됩니다.
+    </div>
+  </div>
+
+  <!-- STEP 5: 결과 -->
+  <div class="card">
+    <div class="card-title"><span>🎯</span> STEP 5 · 최종 권장 판매가</div>
+
+    <div class="result-row">
+      <span class="result-label">원가 합계 <small>(상품+배송)</small></span>
+      <span class="result-val" id="totalCost">—</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">총 공제율 <small>(마진+수수료+광고)</small></span>
+      <span class="result-val" id="totalDeduct">—</span>
+    </div>
+
+    <div class="main-result">
+      <span class="main-result-label">🏷️ 권장 최소 판매가</span>
+      <span class="main-result-value" id="minPrice">—</span>
+    </div>
+
+    <div class="breakdown" id="breakdown" style="display:none">
+      <div class="breakdown-title">📋 손익 분석 (판매가 기준)</div>
+      <div class="breakdown-row"><span>원화 상품 원가</span><span class="neg" id="b_cost">—</span></div>
+      <div class="breakdown-row"><span>배송비</span><span class="neg" id="b_ship">—</span></div>
+      <div class="breakdown-row"><span>마켓 수수료</span><span class="neg" id="b_mkt">—</span></div>
+      <div class="breakdown-row"><span>광고비 (ROAS 역산)</span><span class="neg" id="b_ad">—</span></div>
+      <div class="breakdown-row total"><span>순이익</span><span class="pos" id="b_profit">—</span></div>
+    </div>
+
+    <div class="ad-result">
+      <span class="ad-result-label">📢 최대 광고비 (ROAS <span id="roasLabel">250</span>% 기준)</span>
+      <span class="ad-result-val" id="maxAd">—</span>
+    </div>
+  </div>
+
+  <!-- 시장가 비교 -->
+  <div class="card">
+    <div class="card-title"><span>🔍</span> 시장가 비교</div>
+    <div class="field">
+      <label>쿠팡 시장 평균 판매가</label>
+      <input type="number" id="market" value="" placeholder="직접 입력" min="0" oninput="calc()">
+      <span class="unit">원</span>
+    </div>
+    <div class="check-box neutral" id="checkBox">시장 평균 판매가를 입력하세요</div>
+    <div id="tipBox" style="display:none" class="tip"></div>
+  </div>
+
+  <!-- ROAS 기준표 -->
+  <div class="card">
+    <div class="card-title"><span>📈</span> ROAS 구간별 대응 기준</div>
+    <table class="roas-table" id="roasTable">
+      <thead>
+        <tr><th>ROAS</th><th>상태</th><th>대응</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge b-green">400% 이상</span></td><td>효자 키워드</td><td>입찰가 상향, 예산 확대</td></tr>
+        <tr><td><span class="badge b-blue">250~400%</span></td><td>목표 구간 ★</td><td>현 설정 유지</td></tr>
+        <tr><td><span class="badge b-amber">100~250%</span></td><td>주의 구간</td><td>키워드 검토, 입찰가↓</td></tr>
+        <tr><td><span class="badge b-red">100% 미만</span></td><td>적자 키워드</td><td>즉시 제외 키워드 등록</td></tr>
+      </tbody>
+    </table>
+    <div class="info-note" style="margin-top:10px">
+      ⏱ 광고 초기 2주는 데이터 수집 기간입니다. 클릭 10회 이상 쌓인 키워드부터 판단하세요.
+    </div>
+  </div>
+
+  <div class="footer">중국 구매대행 수동 운영 가이드 · 판매가 & ROAS 계산기</div>
 </div>
 
 <script>
-const LEVELS=[
-  {lv:1,title:'견습 셀러',xmin:0,xmax:150,bg:'#1e2a3a',skin:'#f5c4a8',hair:'#2d4a6b',shirt:'#2a5080',acc:'none'},
-  {lv:2,title:'상품 수집가',xmin:150,xmax:350,bg:'#1a2e20',skin:'#f5c4a8',hair:'#1a3d1a',shirt:'#2a6b3a',acc:'bag'},
-  {lv:3,title:'스토어 운영자',xmin:350,xmax:650,bg:'#2e2010',skin:'#f5c4a8',hair:'#5c3010',shirt:'#8b5a20',acc:'headset'},
-  {lv:4,title:'셀러 전문가',xmin:650,xmax:1050,bg:'#2e1520',skin:'#f5c4a8',hair:'#6b1530',shirt:'#a03040',acc:'star'},
-  {lv:5,title:'글로벌 소싱 마스터',xmin:1050,xmax:1600,bg:'#1e1535',skin:'#f5c4a8',hair:'#3a1a6b',shirt:'#5a3a9b',acc:'crown-small'},
-  {lv:6,title:'구매대행 끝판왕',xmin:1600,xmax:99999,bg:'#1a1200',skin:'#f5c4a8',hair:'#c8a000',shirt:'#7030a0',acc:'crown'},
-];
-
-const MISSIONS=[
-  {week:'1주차',color:'w1',badge:'b1',items:[
-    {id:'m1',text:'사업자등록',tag:'Setting',xp:20},
-    {id:'m2',text:'통신판매업 신고',tag:'Setting',xp:20},
-    {id:'m3',text:'스마트스토어 입점',tag:'Setting',xp:25},
-    {id:'m4',text:'쿠팡 입점',tag:'Setting',xp:25},
-    {id:'m5',text:'11번가 입점',tag:'Setting',xp:20},
-    {id:'m6',text:'ESM 입점',tag:'Setting',xp:20},
-    {id:'m7',text:'타오바오 가입',tag:'Setting',xp:15},
-    {id:'m8',text:'공지사항 이미지 만들기',tag:'VOD',xp:20},
-    {id:'m9',text:'수입식품 영업등록 필증 발급',tag:'VOD',xp:25},
-    {id:'m10',text:'신용카드 준비',tag:'VOD',xp:15},
-    {id:'m11',text:'고객센터용 번호 준비',tag:'VOD',xp:15},
-    {id:'m12',text:'목표계산기로 목표매출 세우기',tag:'목표',xp:30},
-    {id:'m13',text:'[Chapter 1] 까지 VOD 수강',tag:'VOD',xp:30},
-  ]},
-  {week:'2주차',color:'w2',badge:'b2',items:[
-    {id:'m14',text:'[Chapter 2] 까지 VOD 수강',tag:'VOD',xp:40},
-    {id:'m15',text:'상품 소싱 하루 1개 도전',tag:'소싱',xp:35},
-    {id:'m16',text:'셀라 소싱기로 상품 50개 찾기',tag:'VOD',xp:45},
-    {id:'m17',text:'[Chapter 3] 까지 VOD 수강',tag:'VOD',xp:40},
-    {id:'m18',text:'반자동 프로그램 가입',tag:'윈딜리',xp:35},
-    {id:'m19',text:'배송대행지 가입',tag:'VOD',xp:30},
-    {id:'m20',text:'반자동 프로그램 마켓 연동',tag:'윈딜리',xp:40},
-    {id:'m21',text:'윈딜리 기본 설정',tag:'윈딜리',xp:40},
-  ]},
-  {week:'3주차',color:'w3',badge:'b3',items:[
-    {id:'m22',text:'[Chapter 4] 까지 VOD 수강',tag:'VOD',xp:50},
-    {id:'m23',text:'상품 등록 하루 1개 도전',tag:'업무',xp:45},
-    {id:'m24',text:'상품 등록 하루 10개 도전',tag:'업무',xp:60},
-    {id:'m25',text:'상품 등록 하루 20개 도전',tag:'업무',xp:80},
-    {id:'m26',text:'스마트스토어 마켓 점검 받기',tag:'VOD',xp:70},
-    {id:'m27',text:'[Chapter 7] 까지 VOD 수강',tag:'VOD',xp:55},
-  ]},
-  {week:'4주차',color:'w4',badge:'b4',items:[
-    {id:'m28',text:'상품 소싱 하루 30개 도전',tag:'업무',xp:90},
-    {id:'m29',text:'상품 소싱 하루 50개 도전',tag:'업무',xp:110},
-    {id:'m30',text:'상품 등록 하루 30개 도전',tag:'업무',xp:100},
-    {id:'m31',text:'상품 등록 하루 50개 도전',tag:'업무',xp:130},
-    {id:'m32',text:'개인코칭 1회 이상 신청',tag:'VOD/업무',xp:120},
-  ]},
-  {week:'최종 보스 미션',color:'wf',badge:'bb',items:[
-    {id:'m33',text:'상품 소싱 하루 100개 도전',tag:'업무',xp:180},
-    {id:'m34',text:'상품 등록 하루 100개 도전',tag:'업무',xp:200},
-    {id:'m35',text:'첫 주문 받기',tag:'성과',xp:250},
-    {id:'m36',text:'타오바오 주문해보기',tag:'VOD',xp:150},
-    {id:'m37',text:'배송대행신청서 작성하기',tag:'VOD',xp:160},
-    {id:'m38',text:'주문 처리 1개 완료해보기',tag:'VOD',xp:220},
-  ]},
-];
-
-const TOTAL=MISSIONS.reduce((s,w)=>s+w.items.length,0);
-let state=null;
-
-function getLv(xp){for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].xmin)return LEVELS[i];}return LEVELS[0];}
-
-function drawChar(lv){
-  const L=LEVELS[lv-1];
-  const {bg,skin,hair,shirt,acc}=L;
-  const isBoss=lv===6;
-  let accSvg='';
-  if(acc==='bag') accSvg=`<rect x="47" y="37" width="10" height="12" rx="2" fill="#2a6b8b"/><line x1="47" y1="41" x2="57" y2="41" stroke="#1a4b6b" stroke-width="1.5"/>`;
-  if(acc==='headset') accSvg=`<path d="M19 29 Q19 17 34 17 Q49 17 49 29" fill="none" stroke="#4a9eff" stroke-width="2.5"/><rect x="15" y="27" width="6" height="9" rx="3" fill="#4a9eff"/><rect x="47" y="27" width="6" height="9" rx="3" fill="#4a9eff"/>`;
-  if(acc==='star') accSvg=`<polygon points="34,9 36.5,16 44,16 38,20.5 40.5,27.5 34,23 27.5,27.5 30,20.5 24,16 31.5,16" fill="#f7c948"/>`;
-  if(acc==='crown-small') accSvg=`<polygon points="22,15 27,21 34,17 41,21 46,15 46,23 22,23" fill="#f7c948"/><circle cx="27" cy="14" r="2.5" fill="#ff4f6a"/><circle cx="34" cy="12" r="2.5" fill="#ff4f6a"/><circle cx="41" cy="14" r="2.5" fill="#ff4f6a"/>`;
-  if(acc==='crown') accSvg=`<polygon points="18,11 25,20 34,13 43,20 50,11 50,23 18,23" fill="#f7c948"/><circle cx="25" cy="10" r="3" fill="#ff4f6a"/><circle cx="34" cy="8" r="3.5" fill="#ff4f6a"/><circle cx="43" cy="10" r="3" fill="#ff4f6a"/>`;
-  const glow=isBoss?`<circle cx="34" cy="34" r="30" fill="${hair}" opacity="0.15"/>`:'' ;
-  return `
-    <rect width="68" height="68" rx="12" fill="${bg}"/>
-    ${glow}
-    <ellipse cx="34" cy="60" rx="13" ry="4" fill="${hair}" opacity="0.2"/>
-    <rect x="22" y="37" width="24" height="22" rx="6" fill="${shirt}"/>
-    <rect x="17" y="41" width="8" height="14" rx="4" fill="${shirt}"/>
-    <rect x="43" y="41" width="8" height="14" rx="4" fill="${shirt}"/>
-    <ellipse cx="34" cy="31" rx="12" ry="13" fill="${skin}"/>
-    <ellipse cx="34" cy="20" rx="13" ry="10" fill="${hair}"/>
-    <ellipse cx="34" cy="25" rx="9" ry="7" fill="${skin}"/>
-    <circle cx="29.5" cy="29" r="1.8" fill="#1a0a00"/>
-    <circle cx="38.5" cy="29" r="1.8" fill="#1a0a00"/>
-    <circle cx="30" cy="28.5" r=".6" fill="#fff" opacity=".6"/>
-    <circle cx="39" cy="28.5" r=".6" fill="#fff" opacity=".6"/>
-    <path d="M30 34.5 Q34 37.5 38 34.5" fill="none" stroke="#c0603a" stroke-width="1.5" stroke-linecap="round"/>
-    ${accSvg}
-  `;
+function fmt(n){
+  if(isNaN(n)||n===null||n==='')return '—';
+  return Math.round(n).toLocaleString('ko-KR')+'원';
+}
+function fmtN(n){
+  return Math.round(n).toLocaleString('ko-KR');
 }
 
-function save(){
-  try{localStorage.setItem('cdagame3',JSON.stringify(state));}catch(e){}
-  try{
-    const all=JSON.parse(localStorage.getItem('cdaplayers3')||'{}');
-    all[state.name]={name:state.name,xp:state.xp,done:Object.keys(state.done).length};
-    localStorage.setItem('cdaplayers3',JSON.stringify(all));
-  }catch(e){}
+function calc(){
+  // STEP1
+  var rate   = parseFloat(document.getElementById('rate').value)||0;
+  var cny    = parseFloat(document.getElementById('cny').value)||0;
+  var cardFee= parseFloat(document.getElementById('cardFee').value)||0;
+  var krwCost= cny * rate * (1 + cardFee/100);
+  document.getElementById('krwCost').value = krwCost>0 ? fmtN(krwCost) : '';
+
+  // STEP2
+  var ship = parseFloat(document.getElementById('manualShip').value)||0;
+
+  // STEP3
+  var marginRate = parseFloat(document.getElementById('margin').value)||0;
+  var mktFeeRate = parseFloat(document.getElementById('mktFee').value)||0;
+
+  // STEP4
+  var roasVal = parseFloat(document.getElementById('roas').value)||250;
+  var adRate  = (1/roasVal)*100*100; // 광고비율(%) = 100/ROAS(%)
+  document.getElementById('roasLabel').textContent = roasVal;
+
+  // 총 공제율 = 마진율 + 수수료율 + 광고비율
+  var totalDeductRate = marginRate + mktFeeRate + adRate;
+
+  var totalCost = krwCost + ship;
+
+  var deductEl = document.getElementById('totalDeduct');
+  var costEl   = document.getElementById('totalCost');
+
+  costEl.textContent   = fmt(totalCost);
+  deductEl.textContent = totalDeductRate.toFixed(1) + '%';
+
+  var minPrice, adAmt, mktAmt, profitAmt;
+
+  if(totalDeductRate >= 100){
+    document.getElementById('minPrice').textContent = '공제율 초과 — 수치 확인';
+    document.getElementById('maxAd').textContent = '—';
+    document.getElementById('breakdown').style.display = 'none';
+    return;
+  }
+
+  // 판매가 역산: 판매가 = 원가합계 ÷ (1 - 총공제율/100)
+  minPrice  = totalCost / (1 - totalDeductRate/100);
+  adAmt     = minPrice * (adRate/100);
+  mktAmt    = minPrice * (mktFeeRate/100);
+  profitAmt = minPrice * (marginRate/100);
+
+  document.getElementById('minPrice').textContent = fmt(minPrice);
+  document.getElementById('maxAd').textContent    = fmt(adAmt);
+
+  // 손익 분석
+  var bd = document.getElementById('breakdown');
+  bd.style.display = 'block';
+  document.getElementById('b_cost').textContent   = '-' + fmt(krwCost);
+  document.getElementById('b_ship').textContent   = '-' + fmt(ship);
+  document.getElementById('b_mkt').textContent    = '-' + fmt(mktAmt);
+  document.getElementById('b_ad').textContent     = '-' + fmt(adAmt);
+  document.getElementById('b_profit').textContent = '+' + fmt(profitAmt);
+
+  // ROAS 테이블 현재 구간 하이라이트
+  var rows = document.querySelectorAll('#roasTable tbody tr');
+  rows.forEach(function(r){r.classList.remove('current-row')});
+  if(roasVal>=400) rows[0].classList.add('current-row');
+  else if(roasVal>=250) rows[1].classList.add('current-row');
+  else if(roasVal>=100) rows[2].classList.add('current-row');
+  else rows[3].classList.add('current-row');
+
+  // 시장가 비교
+  var marketVal = parseFloat(document.getElementById('market').value);
+  var box = document.getElementById('checkBox');
+  var tip = document.getElementById('tipBox');
+  if(!isNaN(marketVal) && marketVal > 0){
+    if(minPrice <= marketVal){
+      var gap = marketVal - minPrice;
+      box.textContent = '✓ 시장가 범위 내 — 진입 가능';
+      box.className = 'check-box ok';
+      tip.style.display = 'block';
+      tip.className = 'tip ok-tip';
+      tip.innerHTML = '<strong>✔ 가격 여유</strong>시장가('+fmt(marketVal)+')보다 최소 판매가가 '+fmt(gap)+' 낮습니다. 광고비나 추가 마진으로 활용 가능합니다.';
+    } else {
+      var over = minPrice - marketVal;
+      box.textContent = '✗ 최소 판매가가 시장가 초과 — 소싱 재검토 필요';
+      box.className = 'check-box ng';
+      tip.style.display = 'block';
+      tip.className = 'tip ng-tip';
+      tip.innerHTML = '<strong>⚠ 수익 구조 불가</strong>시장가보다 '+fmt(over)+' 초과합니다. 원가를 낮추거나 더 저렴한 공급처를 찾아야 합니다.';
+    }
+  } else {
+    box.textContent = '시장 평균 판매가를 입력하세요';
+    box.className = 'check-box neutral';
+    tip.style.display = 'none';
+  }
 }
 
-function startGame(){
-  const name=document.getElementById('ninput').value.trim();
-  if(!name){alert('이름을 입력해주세요!');return;}
-  try{
-    const saved=JSON.parse(localStorage.getItem('cdagame3')||'null');
-    state=saved&&saved.name===name?saved:{name,done:{},xp:0};
-  }catch(e){state={name,done:{},xp:0};}
-  save();render();
-}
-
-function resetGame(){
-  document.getElementById('setup').style.display='block';
-  document.getElementById('parea').style.display='none';
-  document.getElementById('maincontent').style.display='none';
-}
-
-function render(){
-  document.getElementById('setup').style.display='none';
-  document.getElementById('parea').style.display='block';
-  document.getElementById('maincontent').style.display='block';
-  const L=getLv(state.xp);
-  const nextL=LEVELS.find(l=>l.xmin>state.xp)||LEVELS[LEVELS.length-1];
-  const done=Object.keys(state.done).length;
-  const pct=Math.round(done/TOTAL*100);
-  const barPct=L.lv===6?100:Math.min(100,Math.round((state.xp-L.xmin)/(nextL.xmin-L.xmin)*100));
-  document.getElementById('charsvg').innerHTML=drawChar(L.lv);
-  const aura=document.getElementById('aura');
-  aura.className='aura'+(L.lv===6?' aura-boss':'');
-  document.getElementById('pname').textContent=state.name;
-  document.getElementById('ptitle').textContent=L.title;
-  document.getElementById('plv').textContent='Lv.'+L.lv;
-  document.getElementById('slv').textContent='Lv.'+L.lv;
-  document.getElementById('sxp').textContent=state.xp;
-  document.getElementById('sdone').textContent=done;
-  document.getElementById('spct').textContent=pct+'%';
-  document.getElementById('xpbar').style.width=barPct+'%';
-  document.getElementById('xcur').textContent=state.xp+' XP';
-  document.getElementById('xnxt').textContent=L.lv===6?'최고 레벨 달성!':'다음 레벨: '+nextL.xmin+' XP';
-  renderMissions();renderLeader();
-}
-
-function renderMissions(){
-  const c=document.getElementById('tmissions');c.innerHTML='';
-  MISSIONS.forEach((week,wi)=>{
-    const isFinal=wi===MISSIONS.length-1;
-    let h='';
-    if(isFinal) h+=`<div class="boss-banner"><div class="boss-title">최종 보스에게 도전하라!</div><div class="boss-sub">모든 퀘스트를 완료하고 구매대행 끝판왕이 되어라!</div></div>`;
-    const wdone=week.items.filter(m=>state.done[m.id]).length;
-    h+=`<div class="week-sec"><div class="week-hdr ${week.color}" onclick="toggleW('wk${wi}')"><span>${week.week}</span><span style="font-size:11px;opacity:.8">${wdone}/${week.items.length} 완료</span></div><div class="week-body" id="wk${wi}">`;
-    week.items.forEach(m=>{
-      const isDone=!!state.done[m.id];
-      h+=`<div class="mrow" onclick="toggleM('${m.id}',${m.xp},${isFinal})">
-        <div class="mchk ${isDone?(isFinal?'boss-done':'done'):''}">${isDone?'✓':''}</div>
-        <span class="mtxt ${isDone?'struck':''}">${m.text}</span>
-        <span class="tag-pill">${m.tag}</span>
-        <span class="xp-pill ${week.badge}">+${m.xp} XP</span>
-      </div>`;
-    });
-    h+=`</div></div>`;
-    c.innerHTML+=h;
-  });
-}
-
-function toggleW(id){
-  const el=document.getElementById(id);
-  el.style.display=el.style.display==='none'?'block':'none';
-}
-
-function toggleM(id,xp,isBoss){
-  const prevLv=getLv(state.xp).lv;
-  if(state.done[id]){delete state.done[id];state.xp=Math.max(0,state.xp-xp);}
-  else{state.done[id]=true;state.xp+=xp;}
-  save();
-  const newLv=getLv(state.xp).lv;
-  if(newLv>prevLv) showToast('레벨업! '+getLv(state.xp).title+' 달성!',false);
-  else if(isBoss&&state.done[id]) showToast('보스 미션 완료! 끝판왕 등극!',true);
-  render();
-}
-
-function showToast(msg,isGold){
-  const t=document.getElementById('toast');
-  t.textContent=msg;
-  t.className='toast'+(isGold?' gold':'');
-  t.classList.add('show');
-  setTimeout(()=>{t.className='toast';},3000);
-}
-
-function showTab(tab){
-  document.getElementById('tmissions').style.display=tab==='m'?'block':'none';
-  document.getElementById('tleader').style.display=tab==='l'?'block':'none';
-  document.querySelectorAll('.tab').forEach((el,i)=>{
-    el.classList.toggle('on',(i===0&&tab==='m')||(i===1&&tab==='l'));
-  });
-  if(tab==='l')renderLeader();
-}
-
-function renderLeader(){
-  let players={};
-  try{players=JSON.parse(localStorage.getItem('cdaplayers3')||'{}');}catch(e){}
-  const sorted=Object.values(players).sort((a,b)=>b.xp-a.xp);
-  const body=document.getElementById('lbbody');
-  if(!sorted.length){body.innerHTML='<div class="lb-empty">아직 등록된 플레이어가 없어요</div>';return;}
-  const medals=['1위','2위','3위'];
-  body.innerHTML=sorted.map((p,i)=>{
-    const L=getLv(p.xp);
-    const isMe=state&&p.name===state.name;
-    return `<div class="lb-row ${isMe?'me':''}">
-      <span class="lb-rank">${medals[i]||(i+1)+'위'}</span>
-      <span class="lb-name">${p.name}${isMe?' (나)':''}</span>
-      <span class="lb-lv">Lv.${L.lv} ${L.title}</span>
-      <span class="lb-xp">${p.xp}</span>
-    </div>`;
-  }).join('');
-}
-
-try{
-  const saved=JSON.parse(localStorage.getItem('cdagame3')||'null');
-  if(saved&&saved.name){state=saved;document.getElementById('ninput').value=saved.name;save();render();}
-}catch(e){}
+// 초기화
+calc();
 </script>
 </body>
 </html>
